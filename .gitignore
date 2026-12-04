@@ -1,0 +1,8 @@
+dist
+node_modules
+
+# Local secrets
+.prtg-api-key
+
+# macOS
+.DS_Store
