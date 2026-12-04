@@ -1,0 +1,212 @@
+{
+  "name": "PRTG node – read-only smoke test (dev)",
+  "nodes": [
+    {
+      "id": "afe8094b-ab28-5144-8582-a634f81e3474",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "343623d5-f52a-56f7-89ad-092cb59c271b",
+      "name": "Status Summary",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        240,
+        100
+      ],
+      "parameters": {
+        "resource": "statusSummary",
+        "operation": "get"
+      }
+    },
+    {
+      "id": "ae8f9f39-1e4c-5f63-a1c0-b84e914af799",
+      "name": "Sensors: Get Many",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        480,
+        100
+      ],
+      "parameters": {
+        "resource": "sensor",
+        "operation": "getAll",
+        "limit": 3,
+        "filters": {}
+      }
+    },
+    {
+      "id": "5771a8ef-2dfa-5182-a88d-e1b75e314930",
+      "name": "Sensor: Get",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        720,
+        100
+      ],
+      "parameters": {
+        "resource": "sensor",
+        "operation": "get",
+        "sensorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        }
+      }
+    },
+    {
+      "id": "b7dc0fcd-9776-5703-8ce6-6ac1f1b5c3ff",
+      "name": "Sensor: Channel Data",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "resource": "sensor",
+        "operation": "getChannelData",
+        "sensorId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        }
+      }
+    },
+    {
+      "id": "d5125365-b9e2-5fb2-97f9-6c314ba343f5",
+      "name": "Alarms: Get Many",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "resource": "sensor",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "status": [
+            "down",
+            "partialdown",
+            "warning"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c0d1e71b-2304-5eee-8913-8c0fcbcc42a9",
+      "name": "Devices: Get Many",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        240,
+        500
+      ],
+      "parameters": {
+        "resource": "device",
+        "operation": "getAll",
+        "limit": 3,
+        "filters": {}
+      }
+    },
+    {
+      "id": "389e54e0-3dbc-5c00-a5ca-717ec35c38a0",
+      "name": "Device: Get",
+      "type": "CUSTOM.prtg",
+      "typeVersion": 1,
+      "position": [
+        480,
+        500
+      ],
+      "parameters": {
+        "resource": "device",
+        "operation": "get",
+        "deviceId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.id }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Status Summary": {
+      "main": [
+        [
+          {
+            "node": "Sensors: Get Many",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sensors: Get Many": {
+      "main": [
+        [
+          {
+            "node": "Sensor: Get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sensor: Get": {
+      "main": [
+        [
+          {
+            "node": "Sensor: Channel Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Devices: Get Many": {
+      "main": [
+        [
+          {
+            "node": "Device: Get",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Status Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Alarms: Get Many",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Devices: Get Many",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
