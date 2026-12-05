@@ -21,8 +21,8 @@ interface RequestOptions {
   returnFullResponse?: boolean;
 }
 
-/** The API returns at most 3,000 objects per request. */
-const PAGE_SIZE = 1000;
+/** The API maximum, so most lists fit in one request and cannot shift between pages. */
+const PAGE_SIZE = 3000;
 
 export async function prtgApiRequest(
   this: PrtgContext,

@@ -5,7 +5,7 @@ import type {
   INodeTypeDescription,
   IPollFunctions,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { prtgApiRequest, prtgApiRequestAllItems } from './GenericFunctions';
 import type { AlarmState, ObjectFilters } from './helpers';
@@ -178,8 +178,8 @@ export class PrtgTrigger implements INodeType {
   }
 }
 
-/** Loads the current state of a sensor that left the alarm state; it may have been deleted. */
-async function getClearedSensor(this: IPollFunctions, id: string): Promise<IDataObject> {
+/** Loads a sensor that left the alarm state; a 404 means it was deleted (status `null`). */
+async function getClearedSensor(this: IPollFunctions, id: string) {
   try {
     const sensor = (await prtgApiRequest.call(
       this,
@@ -187,7 +187,10 @@ async function getClearedSensor(this: IPollFunctions, id: string): Promise<IData
       `/sensors/${encodeURIComponent(id)}`,
     )) as IDataObject;
     return simplifySensor(sensor);
-  } catch {
-    return { id, status: null };
+  } catch (error) {
+    if (error instanceof NodeApiError && String(error.httpCode) === '404') {
+      return { id, status: null };
+    }
+    return { id, error: (error as Error).message };
   }
 }

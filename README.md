@@ -39,7 +39,7 @@ AI agents can use the node as a tool, for example to answer "Which sensors are d
 The trigger polls PRTG and starts the workflow when sensors:
 
 - **New Alarm:** enter one of the watched statuses (default: Down, Down (Partial)), or move between them, e.g. Warning → Down.
-- **Alarm Cleared:** leave the watched statuses because they recovered, were acknowledged or paused, or were deleted. The output contains the sensor's current status.
+- **Alarm Cleared:** leave the watched statuses because they recovered, were acknowledged or paused, or were deleted. The output contains the sensor's current status, or `status: null` if the sensor was deleted. If the sensor's current state cannot be loaded, the output contains an `error` field instead.
 
 The first poll after you activate the workflow only records the alarms that already exist, so it doesn't fire for them. A manual test run returns the current alarms as sample data.
 
