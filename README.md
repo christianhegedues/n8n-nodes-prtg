@@ -91,3 +91,7 @@ npm test         # builds and runs the unit tests
 ### 0.1.0
 
 Initial release: PRTG node (sensors, devices, sensor status summary) and PRTG Trigger (new and cleared alarms).
+
+## License
+
+[MIT](LICENSE)
